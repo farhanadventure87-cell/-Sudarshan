@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// TRADE WITH SUDARSHAN — Hardened Zero-Trust Firestore Security Rules Template
+// NOTE: Deploy ONLY after supplying a genuine google-services.json and enabling
+// Firebase Authentication + Cloud Firestore in your Firebase Console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 60 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+        (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        data.virtualCashUsd is number && data.virtualCashUsd >= 0 && data.virtualCashUsd <= 100000000 &&
+        data.realizedPnlUsd is number;
+    }
+
+    function isValidWatchlistItem(data) {
+      return data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 16 &&
+        isValidTimestamp(data.addedAt);
+    }
+
+    function isValidHolding(data) {
+      return data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 16 &&
+        data.exchangeId in ['NASDAQ', 'NYSE', 'SP500', 'DOW'] &&
+        data.quantity is int && data.quantity > 0 && data.quantity <= 1000000 &&
+        data.avgCostPrice is number && data.avgCostPrice > 0 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 16 &&
+        data.side in ['BUY', 'SELL'] &&
+        data.orderType in ['MARKET', 'LIMIT'] &&
+        data.quantity is int && data.quantity > 0 && data.quantity <= 10000 &&
+        data.executionPrice is number && data.executionPrice > 0 &&
+        data.totalValue is number && data.totalValue > 0 &&
+        data.status == 'SIMULATED_FILLED' &&
+        isValidTimestamp(data.executedAt);
+    }
+
+    // Strict per-user private profile & PII isolation
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'fullName', 'email', 'phone', 'virtualCashUsd', 'realizedPnlUsd', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'fullName', 'email', 'phone', 'photoUrl', 'virtualCashUsd', 'realizedPnlUsd', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'photoUrl', 'virtualCashUsd', 'realizedPnlUsd', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /watchlist/{symbol} {
+        allow get: if isOwner(userId) && isValidId(symbol);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(symbol) &&
+          incoming().keys().hasOnly(['symbol', 'addedAt']) &&
+          isValidWatchlistItem(incoming());
+        allow delete: if isOwner(userId) && isValidId(symbol);
+      }
+
+      match /holdings/{symbol} {
+        allow get: if isOwner(userId) && isValidId(symbol);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(symbol) &&
+          incoming().keys().hasOnly(['symbol', 'exchangeId', 'quantity', 'avgCostPrice', 'updatedAt']) &&
+          isValidHolding(incoming());
+        allow delete: if isOwner(userId) && isValidId(symbol);
+      }
+
+      match /orders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(orderId) &&
+          incoming().keys().hasOnly(['symbol', 'side', 'orderType', 'quantity', 'executionPrice', 'totalValue', 'realizedPnl', 'status', 'executedAt']) &&
+          isValidOrder(incoming());
+        allow update: if false; // Order ledger is append-only
+        allow delete: if isOwner(userId) && isValidId(orderId);
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Trade With Sudarshan</string>
+    <string name="brand_title_upper">TRADE WITH SUDARSHAN</string>
+    <string name="brand_tagline">Disciplined Market Intelligence &amp; Paper Trading</string>
+    <string name="founder_label">Founded by Abhishek</string>
+    <string name="support_whatsapp_display">+91 8955123624</string>
+    <string name="support_whatsapp_url">https://wa.me/918955123624</string>
+    <string name="paper_trading_badge">PAPER TRADING SIMULATION</string>
+    <string name="paper_trading_disclaimer">All prices, balances, and orders are simulated for educational paper trading. Real-money execution is disabled.</string>
+    <string name="firebase_not_connected">Firebase Not Connected — Running in Local Mode</string>
+    <string name="firebase_not_connected_detail">Supply a genuine google-services.json and enable Firebase Authentication &amp; Firestore to activate cloud sync.</string>
+    <string name="action_sign_in">Sign In</string>
+    <string name="action_register">Create Account</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="action_logout">Log Out</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_save">Save Changes</string>
+    <string name="action_open_whatsapp">Message on WhatsApp</string>
+    <string name="cd_brand_logo">Trade With Sudarshan emblem</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_profile_photo">Profile avatar</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_watchlist_toggle">Toggle watchlist</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="error_no_whatsapp">No browser or WhatsApp app found to open support link.</string>
+</resources>

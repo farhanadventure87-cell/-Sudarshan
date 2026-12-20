@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian_bg">#FF0D0E13</color>
+    <color name="obsidian_surface">#FF14151B</color>
+    <color name="metallic_gold">#FFD4AF37</color>
+    <color name="champagne_gold">#FFF0D678</color>
+    <color name="emerald_gain">#FF22C55E</color>
+    <color name="crimson_loss">#FFEF4444</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

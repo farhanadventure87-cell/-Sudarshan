@@ -1,0 +1,6 @@
+{
+  "name": "Trade With Sudarshan",
+  "description": "Premium dark and gold fintech paper trading workspace for NASDAQ, NYSE, S&P 500, and Dow Jones tracking, watchlists, simulated orders, portfolio management, and user profile storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
